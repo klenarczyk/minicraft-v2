@@ -15,7 +15,7 @@ public sealed class Player(GameplaySettings settings)
     private const float Gravity = -24f;
     private const float JumpSpeed = 8.5f;
     
-    private const float ReachDistance = 6f;
+    private const float ReachDistance = 3f;
     private const float BreakCooldownSeconds = 0.20f;
     private const float PlaceCooldownSeconds = 0.20f;
     
@@ -27,6 +27,7 @@ public sealed class Player(GameplaySettings settings)
     private float _placeCooldown;
     
     public Camera Camera { get; } = new(new Vector3(0f, 24f, 0f) + EyeOffset, settings.FieldOfViewDegrees);
+    public RaycastHit? TargetedBlock { get; private set; }
 
     public void Update(double deltaTime, InputState input, VoxelWorld world)
     {
@@ -76,6 +77,7 @@ public sealed class Player(GameplaySettings settings)
         _position = VoxelPhysics.MoveWithCollision(world, _position, ref _velocity, dt, HalfExtents, out _isGrounded);
         Camera.Move((_position + EyeOffset) - Camera.Position);
 
+        TargetedBlock = VoxelRaycast.Cast(world, Camera.Position, Camera.Forward, ReachDistance);
         HandleBlockInteraction(input, world);
     }
 

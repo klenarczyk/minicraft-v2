@@ -90,7 +90,7 @@ public sealed class ClientApplication
         var chunks = ChunkRenderDataConverter
             .Convert(_engine.World.Chunks.LoadedChunks);
         
-        _renderer.Render(_engine.Player.Camera, chunks, deltaTime);
+        _renderer.Render(_engine.Player.Camera, chunks, deltaTime, _engine.Player.TargetedBlock);
     }
     
     private void Close()

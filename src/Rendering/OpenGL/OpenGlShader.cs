@@ -26,7 +26,8 @@ public sealed class OpenGlShader : IDisposable
         gl.GetProgram(
             Handle,
             ProgramPropertyARB.LinkStatus,
-            out int linkStatus);
+            out int linkStatus
+        );
 
         if (linkStatus != (int)GLEnum.True)
             throw new Exception("Program failed to link: " + gl.GetProgramInfoLog(Handle));
@@ -55,6 +56,12 @@ public sealed class OpenGlShader : IDisposable
         _gl.Uniform1(location, value);
     }
 
+    public void SetVector2(string name, Vector2 value)
+    {
+        int location = GetUniformLocation(name);
+        _gl.Uniform2(location, value.X, value.Y);
+    }
+    
     public void SetVector3(string name, Vector3 value)
     {
         int location = GetUniformLocation(name);

@@ -2,13 +2,13 @@
 
 in vec2 vUV;
 
-out vec4 out_color;
-
 uniform mat4 uInvView;
 uniform mat4 uInvProjection;
 
 uniform vec3 uHorizonColor;
 uniform vec3 uZenithColor;
+
+out vec4 FragColor;
 
 void main()
 {
@@ -27,5 +27,5 @@ void main()
     float t = smoothstep(0.0, 0.8, height);
     vec3 color = mix(uHorizonColor, uZenithColor, t);
 
-    out_color = vec4(color, 1.0);
+    FragColor = vec4(color, 1.0);
 }

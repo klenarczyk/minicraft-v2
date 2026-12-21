@@ -5,17 +5,16 @@ layout (location = 1) in vec3 aNormal;
 layout (location = 2) in vec2 aTexCoord;
 layout (location = 3) in float aAO;
 
+uniform vec3 uCameraPosition;
+uniform mat4 uModel;
+uniform mat4 uView;
+uniform mat4 uProjection;
+
 out vec2 vTexCoord;
 out vec3 vNormal;
 out float vAO;
 
 out float vDistance;
-
-uniform mat4 uModel;
-uniform mat4 uView;
-uniform mat4 uProjection;
-
-uniform vec3 uCameraPosition;
 
 void main()
 {

@@ -13,7 +13,7 @@ uniform vec3 uFogColor;
 uniform float uFogStart;
 uniform float uFogEnd;
                                       
-out vec4 out_color;
+out vec4 FragColor;
 
 void main()
 {
@@ -49,5 +49,5 @@ void main()
     
     color = mix(color, uFogColor, fogFactor);
     
-    out_color = vec4(color, texColor.a);
+    FragColor = vec4(color, texColor.a);
 }
