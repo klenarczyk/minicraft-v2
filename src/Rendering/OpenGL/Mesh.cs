@@ -4,7 +4,7 @@ using Silk.NET.OpenGL;
 
 namespace Minicraft.Rendering.OpenGL;
 
-public sealed class OpenGlMesh : IDisposable
+public sealed class Mesh : IDisposable
 {
     private readonly GL _gl;
 
@@ -14,7 +14,7 @@ public sealed class OpenGlMesh : IDisposable
 
     private readonly uint _indexCount;
 
-    public unsafe OpenGlMesh(GL gl, MeshVertex[] vertices, uint[] indices)
+    public unsafe Mesh(GL gl, MeshVertex[] vertices, uint[] indices)
     {
         _gl = gl;
 

@@ -3,13 +3,13 @@ using StbImageSharp;
 
 namespace Minicraft.Rendering.OpenGL;
 
-public sealed class OpenGlTexture : IDisposable
+public sealed class Texture : IDisposable
 {
     private readonly GL _gl;
 
     public uint Handle { get; }
 
-    public OpenGlTexture(GL gl, string path)
+    public Texture(GL gl, string path)
     {
         _gl = gl;
         

@@ -2,6 +2,6 @@
 
 public sealed class ChunkMeshEntry
 {
-    public required OpenGlMesh Mesh { get; set; }
+    public required Mesh Mesh { get; set; }
     public required int MeshVersion { get; set; }
 }

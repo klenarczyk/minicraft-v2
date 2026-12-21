@@ -1,5 +1,7 @@
 ﻿using Minicraft.Rendering.OpenGL;
 using Silk.NET.OpenGL;
+using Shader = Minicraft.Rendering.OpenGL.Shader;
+using Texture = Minicraft.Rendering.OpenGL.Texture;
 
 namespace Minicraft.Rendering.Assets;
 
@@ -8,8 +10,8 @@ public static class AssetManager
     private static GL? _gl;
     private static readonly string AssetsRoot = Path.Combine(AppContext.BaseDirectory, "assets");
     
-    private static readonly Dictionary<(string Vert, string Frag), OpenGlShader> Shaders = new();
-    private static readonly Dictionary<string, OpenGlTexture> Textures = new(StringComparer.OrdinalIgnoreCase);
+    private static readonly Dictionary<(string Vert, string Frag), Shader> Shaders = new();
+    private static readonly Dictionary<string, Texture> Textures = new(StringComparer.OrdinalIgnoreCase);
     
     public static bool IsInitialized => _gl is not null;
     
@@ -21,7 +23,7 @@ public static class AssetManager
         _gl = gl;
     }
 
-    public static OpenGlShader LoadShader(string vertexRelativePath, string fragmentRelativePath)
+    public static Shader LoadShader(string vertexRelativePath, string fragmentRelativePath)
     {
         var gl = RequireGl();
         var key = (Normalize(vertexRelativePath), Normalize(fragmentRelativePath));
@@ -35,13 +37,13 @@ public static class AssetManager
         var vertexSource = File.ReadAllText(vertFullPath);
         var fragmentSource = File.ReadAllText(fragFullPath);
 
-        var shader = new OpenGlShader(gl, vertexSource, fragmentSource);
+        var shader = new Shader(gl, vertexSource, fragmentSource);
         
         Shaders[key] = shader;
         return shader;
     }
 
-    public static OpenGlTexture LoadTexture(string relativePath)
+    public static Texture LoadTexture(string relativePath)
     {
         var gl = RequireGl();
         var key = Normalize(relativePath);
@@ -50,7 +52,7 @@ public static class AssetManager
             return cached;
 
         var fullPath = ResolveAssetPath("textures", relativePath);
-        var texture = new OpenGlTexture(gl, fullPath);
+        var texture = new Texture(gl, fullPath);
         
         Textures[key] = texture;
         return texture;

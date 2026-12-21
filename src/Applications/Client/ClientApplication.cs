@@ -2,7 +2,8 @@
 using Minicraft.Engine;
 using Minicraft.Engine.Configuration;
 using Minicraft.Engine.Input;
-using Minicraft.Rendering.Conversion;
+using Minicraft.Rendering;
+using Minicraft.Rendering.Data;
 using Minicraft.Rendering.OpenGL;
 using Silk.NET.Input;
 using Silk.NET.Input.Sdl;
@@ -17,7 +18,7 @@ public sealed class ClientApplication
     private readonly IWindow _window;
     private readonly GameSettings _settings;
     private readonly GameEngine _engine;
-    private OpenGlRenderer? _renderer;
+    private Renderer? _renderer;
     
     private IKeyboard? _keyboard;
     private IMouse? _mouse;
@@ -66,7 +67,7 @@ public sealed class ClientApplication
         var size = _window.FramebufferSize;
         var gl = _window.CreateOpenGL(); // Only OpenGL is supported
         
-        _renderer = new OpenGlRenderer(gl);
+        _renderer = new Renderer(gl);
         _renderer.Initialize();
         
         _engine.Initialize();
@@ -87,8 +88,7 @@ public sealed class ClientApplication
         if (_renderer is null) 
             throw new InvalidOperationException("Renderer has not been initialized.");
 
-        var chunks = ChunkRenderDataConverter
-            .Convert(_engine.World.Chunks.LoadedChunks);
+        var chunks = ChunkRenderData.Convert(_engine.World.Chunks.LoadedChunks);
         
         _renderer.Render(_engine.Player.Camera, chunks, deltaTime, _engine.Player.TargetedBlock);
     }

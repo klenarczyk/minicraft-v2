@@ -1,9 +1,9 @@
-﻿using Minicraft.Engine.World.Chunks;
-using Minicraft.Rendering.Abstractions;
+﻿using Minicraft.Engine.Geometry;
+using Minicraft.Engine.World.Chunks;
 
-namespace Minicraft.Rendering.Conversion;
+namespace Minicraft.Rendering.Data;
 
-public static class ChunkRenderDataConverter
+public readonly record struct ChunkRenderData(ChunkPosition Position, MeshData Mesh, int MeshVersion)
 {
     public static IEnumerable<ChunkRenderData> Convert(IEnumerable<Chunk> chunks)
     {
@@ -14,4 +14,4 @@ public static class ChunkRenderDataConverter
             yield return new ChunkRenderData(chunk.Position, chunk.Mesh, chunk.MeshVersion);
         }
     }
-}
+};

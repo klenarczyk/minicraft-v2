@@ -3,13 +3,13 @@ using Silk.NET.OpenGL;
 
 namespace Minicraft.Rendering.OpenGL;
 
-public sealed class OpenGlShader : IDisposable
+public sealed class Shader : IDisposable
 {
     private readonly GL _gl;
     
     public uint Handle { get; }
 
-    public OpenGlShader(GL gl, string vertexSource, string fragmentSource)
+    public Shader(GL gl, string vertexSource, string fragmentSource)
     {
         _gl = gl;
         

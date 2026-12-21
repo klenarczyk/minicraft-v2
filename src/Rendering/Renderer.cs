@@ -2,14 +2,17 @@
 using Minicraft.Engine.Gameplay;
 using Minicraft.Engine.World;
 using Minicraft.Engine.World.Chunks;
-using Minicraft.Rendering.Abstractions;
 using Minicraft.Rendering.Assets;
+using Minicraft.Rendering.Data;
+using Minicraft.Rendering.OpenGL;
 using Silk.NET.Maths;
 using Silk.NET.OpenGL;
+using Shader = Minicraft.Rendering.OpenGL.Shader;
+using Texture = Minicraft.Rendering.OpenGL.Texture;
 
-namespace Minicraft.Rendering.OpenGL;
+namespace Minicraft.Rendering;
 
-public sealed class OpenGlRenderer(GL gl) : IRenderer, IDisposable
+public sealed class Renderer(GL gl) : IDisposable
 {
     private static readonly Vector3 SkyHorizonColor = new(0.65f, 0.80f, 1.0f);
     private static readonly Vector3 SkyZenithColor = new(0.15f, 0.35f, 0.75f);
@@ -18,13 +21,13 @@ public sealed class OpenGlRenderer(GL gl) : IRenderer, IDisposable
     private readonly Dictionary<ChunkPosition, ChunkMeshEntry> _chunkEntries = new();
     private readonly HashSet<ChunkPosition> _activePositions = [];
 
-    private OpenGlShader? _skyShader;
-    private OpenGlShader? _blockShader;
-    private OpenGlShader? _outlineShader;
-    private OpenGlShader? _crosshairShader;
+    private Shader? _skyShader;
+    private Shader? _blockShader;
+    private Shader? _outlineShader;
+    private Shader? _crosshairShader;
 
-    private OpenGlTexture? _dirtTexture;
-    private OpenGlTexture? _crosshairTexture;
+    private Texture? _dirtTexture;
+    private Texture? _crosshairTexture;
 
     private uint _skyVao;
     private uint _crosshairVao;
@@ -173,7 +176,7 @@ public sealed class OpenGlRenderer(GL gl) : IRenderer, IDisposable
         }
     }
 
-    private OpenGlMesh GetOrCreateMesh(ChunkRenderData chunk)
+    private Mesh GetOrCreateMesh(ChunkRenderData chunk)
     {
         if (_chunkEntries.TryGetValue(chunk.Position, out var entry))
         {
@@ -181,12 +184,12 @@ public sealed class OpenGlRenderer(GL gl) : IRenderer, IDisposable
                 return entry.Mesh;
 
             entry.Mesh.Dispose();
-            entry.Mesh = new OpenGlMesh(gl, chunk.Mesh.Vertices, chunk.Mesh.Indices);
+            entry.Mesh = new Mesh(gl, chunk.Mesh.Vertices, chunk.Mesh.Indices);
             entry.MeshVersion = chunk.MeshVersion;
             return entry.Mesh;
         }
 
-        var mesh = new OpenGlMesh(gl, chunk.Mesh.Vertices, chunk.Mesh.Indices);
+        var mesh = new Mesh(gl, chunk.Mesh.Vertices, chunk.Mesh.Indices);
         _chunkEntries.Add(chunk.Position, new ChunkMeshEntry
         {
             Mesh = mesh,
