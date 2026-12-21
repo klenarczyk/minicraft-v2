@@ -1,5 +1,6 @@
 ﻿using System.Numerics;
 using Minicraft.Engine;
+using Minicraft.Engine.Configuration;
 using Minicraft.Engine.Input;
 using Minicraft.Rendering.Conversion;
 using Minicraft.Rendering.OpenGL;
@@ -14,8 +15,8 @@ namespace Minicraft.Applications.Client;
 public sealed class ClientApplication
 {
     private readonly IWindow _window;
-    
-    private readonly GameEngine _engine = new();
+    private readonly GameSettings _settings;
+    private readonly GameEngine _engine;
     private OpenGlRenderer? _renderer;
     
     private IKeyboard? _keyboard;
@@ -26,12 +27,19 @@ public sealed class ClientApplication
     
     public ClientApplication()
     {
+        _settings = SettingsStorage.Load();
+        _engine = new GameEngine(_settings);
+
         SdlWindowing.RegisterPlatform();
         SdlWindowing.Use();
         SdlInput.RegisterPlatform();
         
         var options = WindowOptions.Default;
         options.Title = "Minicraft";
+        options.Size = new Silk.NET.Maths.Vector2D<int>(_settings.Video.Width, _settings.Video.Height);
+        options.VSync = _settings.Video.VSync;
+        if (_settings.Video.Fullscreen)
+            options.WindowState = WindowState.Fullscreen;
 
         _window = Window.Create(options);
 
@@ -45,8 +53,6 @@ public sealed class ClientApplication
             _renderer?.Resize(size.X, size.Y);
             _engine.Player.Camera.Resize(size.X, size.Y);
         };
-        
-        // _window.WindowState = WindowState.Fullscreen;
     }
 
     public void Run() => _window.Run();

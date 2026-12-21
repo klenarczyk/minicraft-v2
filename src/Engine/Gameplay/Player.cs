@@ -1,20 +1,18 @@
 ﻿using System.Numerics;
+using Minicraft.Engine.Configuration;
 using Minicraft.Engine.Input;
 
 namespace Minicraft.Engine.Gameplay;
 
-public sealed class Player
+public sealed class Player(GameplaySettings settings)
 {
-    public Camera Camera { get; } = new(new Vector3(0, 24, 0));
+    public Camera Camera { get; } = new(new Vector3(0, 24, 0), settings.FieldOfViewDegrees);
 
     public void Update(double deltaTime, InputState input)
     {
-        const float mouseSensitivity = 0.002f;
-        const float speed = 20f;
-        
         Camera.Rotate(
-            input.MouseDelta.X * mouseSensitivity, 
-            -input.MouseDelta.Y * mouseSensitivity
+            input.MouseDelta.X * settings.MouseSensitivity, 
+            -input.MouseDelta.Y * settings.MouseSensitivity
         );
         
         var movement = Vector3.Zero;
@@ -49,6 +47,6 @@ public sealed class Player
         if (movement.LengthSquared() > 0)
             movement = Vector3.Normalize(movement);
 
-        Camera.Move(movement * speed * (float)deltaTime);
+        Camera.Move(movement * settings.MoveSpeed * (float)deltaTime);
     }
 }

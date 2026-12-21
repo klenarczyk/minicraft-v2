@@ -2,14 +2,14 @@
 
 namespace Minicraft.Engine.Gameplay;
 
-public sealed class Camera(Vector3 position)
+public sealed class Camera(Vector3 position, float fieldOfViewDegrees = 90f)
 {
     public Vector3 Position { get; private set; } = position;
 
     public float Yaw { get; private set; }
     public float Pitch { get; private set; }
 
-    public float FieldOfView { get; private set; } = MathF.PI / 2f;
+    public float FieldOfView { get; private set; } = fieldOfViewDegrees * (MathF.PI / 180f);
     public float NearPlane { get; private set; } = 0.1f;
     public float FarPlane { get; private set; } = 1000f;
 

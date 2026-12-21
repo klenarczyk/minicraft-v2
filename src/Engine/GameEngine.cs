@@ -1,13 +1,15 @@
-﻿using Minicraft.Engine.Gameplay;
+﻿using Minicraft.Engine.Configuration;
+using Minicraft.Engine.Gameplay;
 using Minicraft.Engine.Input;
 
 namespace Minicraft.Engine;
 
-public sealed class GameEngine
+public sealed class GameEngine(GameSettings? settings = null)
 {
+    public GameSettings Settings { get; } = settings ?? new GameSettings();
     public InputSystem Input { get; } = new();
-    public World.World World { get; } = new();
-    public Player Player { get; } = new();
+    public Player Player { get; } = new((settings ?? new GameSettings()).Gameplay);
+    public World.World World { get; } = new((settings ?? new GameSettings()).World);
     
     public void Initialize()
     {
@@ -22,5 +24,8 @@ public sealed class GameEngine
         Input.EndFrame();
     }
     
-    public void Shutdown() { }
+    public void Shutdown()
+    {
+        World.Dispose();
+    }
 }

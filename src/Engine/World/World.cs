@@ -1,4 +1,5 @@
 ﻿using System.Numerics;
+using Minicraft.Engine.Configuration;
 using Minicraft.Engine.World.Blocks;
 using Minicraft.Engine.World.Chunks;
 using Minicraft.Engine.World.Generation;
@@ -17,18 +18,19 @@ public sealed class World : IDisposable
     private readonly HashSet<ChunkPosition> _generatingChunks = [];
     private readonly HashSet<ChunkPosition> _meshingChunks = [];
     
-    public World()
+    public World(WorldSettings? settings = null)
     {
         Blocks = new BlockRegistry();
         Chunks = new ChunkStorage();
-        Streamer = new ChunkStreamer();
+        Streamer = new ChunkStreamer(settings?.LoadDistance ?? 8);
         
         var mesher = new ChunkMesher(Blocks);
 
         Scheduler = new ChunkScheduler(
             GenerateChunk,
             mesher.Build,
-            Environment.ProcessorCount);
+            Environment.ProcessorCount
+        );
     }
     
     public void Initialize()
@@ -53,8 +55,8 @@ public sealed class World : IDisposable
         var chunkX = (int)Math.Floor((double)worldX / Chunk.SizeX);
         var chunkZ = (int)Math.Floor((double)worldZ / Chunk.SizeZ);
         
-        int localX = worldX - chunkX * Chunk.SizeX;
-        int localZ = worldZ - chunkZ * Chunk.SizeZ;
+        var localX = worldX - chunkX * Chunk.SizeX;
+        var localZ = worldZ - chunkZ * Chunk.SizeZ;
 
         var position = new ChunkPosition(chunkX, chunkZ);
 

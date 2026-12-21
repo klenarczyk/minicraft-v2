@@ -2,9 +2,9 @@
 
 namespace Minicraft.Engine.World.Chunks;
 
-public sealed class ChunkStreamer
+public sealed class ChunkStreamer(int loadDistance = 8)
 {
-    public int LoadDistance { get; set; } = 8;
+    public int LoadDistance { get; set; } = loadDistance;
 
     private readonly HashSet<ChunkPosition> _desiredChunks = [];
     public IReadOnlySet<ChunkPosition> DesiredChunks => _desiredChunks;
