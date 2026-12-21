@@ -15,7 +15,7 @@ public sealed class Player(GameplaySettings settings)
     private const float Gravity = -24f;
     private const float JumpSpeed = 8.5f;
     
-    private const float ReachDistance = 3f;
+    private const float ReachDistance = 4f;
     private const float BreakCooldownSeconds = 0.20f;
     private const float PlaceCooldownSeconds = 0.20f;
     
@@ -25,6 +25,8 @@ public sealed class Player(GameplaySettings settings)
 
     private float _breakCooldown;
     private float _placeCooldown;
+    
+    public GameMode Mode { get; set; } = GameMode.Survival;
     
     public Camera Camera { get; } = new(new Vector3(0f, 24f, 0f) + EyeOffset, settings.FieldOfViewDegrees);
     public RaycastHit? TargetedBlock { get; private set; }
@@ -69,18 +71,40 @@ public sealed class Player(GameplaySettings settings)
         _velocity.X = movement.X * settings.MoveSpeed;
         _velocity.Z = movement.Z * settings.MoveSpeed;
 
-        if (_isGrounded && input.IsActive(GameAction.Jump))
-            _velocity.Y = JumpSpeed;
+        if (Mode == GameMode.Survival)
+        {
+            if (_isGrounded && input.IsActive(GameAction.Jump))
+                _velocity.Y = JumpSpeed;
 
-        _velocity.Y += Gravity * dt;
+            _velocity.Y += Gravity * dt;
+            _position = VoxelPhysics.MoveWithCollision(world, _position, ref _velocity, dt, HalfExtents, out _isGrounded);
+        }
+        else
+        {
+            float vertical = 0f;
+            if (input.IsActive(GameAction.Jump)) vertical += 1f;
+            if (input.IsActive(GameAction.Crouch)) vertical -= 1f;
+            _velocity.Y = vertical * settings.MoveSpeed;
+            _isGrounded = false;
 
-        _position = VoxelPhysics.MoveWithCollision(world, _position, ref _velocity, dt, HalfExtents, out _isGrounded);
+            _position += _velocity * dt;
+        }
+
         Camera.Move((_position + EyeOffset) - Camera.Position);
 
-        TargetedBlock = VoxelRaycast.Cast(world, Camera.Position, Camera.Forward, ReachDistance);
+        TargetedBlock = Mode == GameMode.Spectator
+            ? null
+            : VoxelRaycast.Cast(world, Camera.Position, Camera.Forward, ReachDistance);
         HandleBlockInteraction(input, world);
     }
 
+    public void Teleport(Vector3 position)
+    {
+        _position = position;
+        _velocity = Vector3.Zero;
+        Camera.Move((_position + EyeOffset) - Camera.Position);
+    }
+    
     // -
     
     private void HandleBlockInteraction(InputState input, VoxelWorld world)

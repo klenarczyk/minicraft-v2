@@ -4,7 +4,6 @@ using Minicraft.Engine.Configuration;
 using Minicraft.Engine.Input;
 using Minicraft.Rendering;
 using Minicraft.Rendering.Data;
-using Minicraft.Rendering.OpenGL;
 using Silk.NET.Input;
 using Silk.NET.Input.Sdl;
 using Silk.NET.OpenGL;
@@ -76,6 +75,23 @@ public sealed class ClientApplication
         _renderer.Resize(size.X, size.Y);
         
         ConfigureDefaultBindings();
+        StartConsoleReader();
+    }
+
+    private void StartConsoleReader()
+    {
+        var thread = new Thread(() =>
+        {
+            while (Console.ReadLine() is { } line)
+            {
+                _engine.Commands.Enqueue(line);
+            }
+        })
+        {
+            IsBackground = true,
+            Name = "ConsoleCommandReader"
+        };
+        thread.Start();
     }
 
     private void Update(double deltaTime)
