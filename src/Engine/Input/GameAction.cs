@@ -2,10 +2,7 @@
 
 public enum GameAction
 {
-    MoveForward,
-    MoveBackward,
-    MoveLeft,
-    MoveRight,
-    Jump,
-    Crouch
+    MoveForward, MoveBackward, MoveLeft, MoveRight,
+    Jump, Crouch,
+    BreakBlock, PlaceBlock
 }

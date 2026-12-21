@@ -7,7 +7,7 @@ using Minicraft.Engine.World.Meshing;
 
 namespace Minicraft.Engine.World;
 
-public sealed class World : IDisposable
+public sealed class VoxelWorld : IDisposable
 {
     public BlockRegistry Blocks { get; }
     
@@ -18,7 +18,7 @@ public sealed class World : IDisposable
     private readonly HashSet<ChunkPosition> _generatingChunks = [];
     private readonly HashSet<ChunkPosition> _meshingChunks = [];
     
-    public World(WorldSettings? settings = null)
+    public VoxelWorld(WorldSettings? settings = null)
     {
         Blocks = new BlockRegistry();
         Chunks = new ChunkStorage();
@@ -64,6 +64,34 @@ public sealed class World : IDisposable
             return BlockId.Air;
         
         return chunk!.GetBlock(localX, worldY, localZ);
+    }
+
+    public void SetBlock(int worldX, int worldY, int worldZ, BlockId block)
+    {
+        if (worldY is < 0 or >= Chunk.SizeY) return;
+
+        var chunkX = (int)Math.Floor((double)worldX / Chunk.SizeX);
+        var chunkZ = (int)Math.Floor((double)worldZ / Chunk.SizeZ);
+
+        var localX = worldX - chunkX * Chunk.SizeX;
+        var localZ = worldZ - chunkZ * Chunk.SizeZ;
+
+        var position = new ChunkPosition(chunkX, chunkZ);
+        if (!Chunks.TryGet(position, out var chunk) || chunk is null)
+            return;
+
+        chunk.SetBlock(localX, worldY, localZ, block);
+        chunk.MarkMeshDirty();
+
+        if (localX == 0 && Chunks.TryGet(new ChunkPosition(chunkX - 1, chunkZ), out var left))
+            left?.MarkMeshDirty();
+        else if (localX == Chunk.SizeX - 1 && Chunks.TryGet(new ChunkPosition(chunkX + 1, chunkZ), out var right))
+            right?.MarkMeshDirty();
+
+        if (localZ == 0 && Chunks.TryGet(new ChunkPosition(chunkX, chunkZ - 1), out var back))
+            back?.MarkMeshDirty();
+        else if (localZ == Chunk.SizeZ - 1 && Chunks.TryGet(new ChunkPosition(chunkX, chunkZ + 1), out var front))
+            front?.MarkMeshDirty();
     }
     
     // ---

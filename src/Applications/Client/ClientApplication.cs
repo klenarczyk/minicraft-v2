@@ -150,15 +150,19 @@ public sealed class ClientApplication
     {
         var bindings = _engine.Input.Bindings;
 
-        Bind(GameAction.MoveForward, Key.W);
-        Bind(GameAction.MoveBackward, Key.S);
-        Bind(GameAction.MoveLeft, Key.A);
-        Bind(GameAction.MoveRight, Key.D);
-        Bind(GameAction.Jump, Key.Space);
-        Bind(GameAction.Crouch, Key.ControlLeft);
+        BindKey(GameAction.MoveForward, Key.W);
+        BindKey(GameAction.MoveBackward, Key.S);
+        BindKey(GameAction.MoveLeft, Key.A);
+        BindKey(GameAction.MoveRight, Key.D);
+        BindKey(GameAction.Jump, Key.Space);
+        BindKey(GameAction.Crouch, Key.ControlLeft);
+        
+        BindBtn(GameAction.BreakBlock, MouseButton.Left);
+        BindBtn(GameAction.PlaceBlock, MouseButton.Right);
         
         return;
 
-        void Bind(GameAction action, Key key) => bindings.Bind(action, InputAdapter.ToPhysicalInput(key));
+        void BindKey(GameAction action, Key key) => bindings.Bind(action, InputAdapter.ToPhysicalInput(key));
+        void BindBtn(GameAction action, MouseButton btn) => bindings.Bind(action, InputAdapter.ToPhysicalInput(btn));
     }
 }
